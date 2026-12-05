@@ -1,12 +1,13 @@
 import { z } from "zod";
 
 const shortText = (max: number) => z.string().trim().min(1).max(max);
+const optionalDate = z.preprocess((value) => value === "" || value === null ? undefined : value, z.coerce.date().optional());
 
 export const createIncidentSchema = z.object({
   shortDescription: shortText(160),
   description: shortText(4_000),
   caller: shortText(100),
-  email: z.email().max(180),
+  email: z.email().max(180).transform((value) => value.toLowerCase()),
   category: z.enum(["Software", "Hardware", "Network", "Access", "Email", "Other"]),
   priority: z.enum(["Critical", "High", "Medium", "Low"]).default("Medium"),
   state: z.enum(["New", "In Progress", "On Hold", "Resolved", "Closed"]).default("New"),
@@ -31,7 +32,7 @@ export const createRequestSchema = z.object({
   requestedBy: shortText(100).default("Jordan Davis"),
   description: shortText(2_000),
   quantity: z.coerce.number().int().min(1).max(99).default(1),
-  neededBy: z.coerce.date().optional(),
+  neededBy: optionalDate,
 });
 
 export const decisionSchema = z.object({

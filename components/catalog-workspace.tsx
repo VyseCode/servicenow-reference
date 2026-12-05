@@ -27,6 +27,14 @@ export function CatalogWorkspace() {
   const [confirmation, setConfirmation] = useState("");
 
   useEffect(() => {
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
+    if (initialQuery) {
+      const frame = window.requestAnimationFrame(() => setQuery(initialQuery));
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);

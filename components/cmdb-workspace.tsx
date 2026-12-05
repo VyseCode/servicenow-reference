@@ -25,6 +25,14 @@ export function CmdbWorkspace() {
   const [edit, setEdit] = useState({ assignedTo: "", location: "", status: "", department: "" });
 
   useEffect(() => {
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
+    if (initialQuery) {
+      const frame = window.requestAnimationFrame(() => setQuery(initialQuery));
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);

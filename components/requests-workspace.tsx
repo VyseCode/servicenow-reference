@@ -25,14 +25,14 @@ export function RequestsWorkspace() {
   const [editDescription, setEditDescription] = useState("");
   const [editQuantity, setEditQuantity] = useState(1);
 
-  const reload = async () => {
-    const [requestRows, catalogRows] = await Promise.all([
-      fetchJson<RequestRecord[]>("/api/requests"),
-      fetchJson<CatalogItem[]>("/api/catalog"),
-    ]);
-    setRecords(requestRows);
-    setCatalog(catalogRows);
-  };
+  useEffect(() => {
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
+    if (initialQuery) {
+      const frame = window.requestAnimationFrame(() => setQuery(initialQuery));
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
     const controller = new AbortController();

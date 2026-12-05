@@ -31,12 +31,22 @@ button { cursor: pointer; }
 .brand-mark { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 6px; background: #d9f1fb; color: #1175a9; font-size: 17px; font-weight: 800; letter-spacing: -2px; }
 .brand-name { font-size: 14px; font-weight: 700; letter-spacing: .2px; }
 .demo-tag { margin-left: 4px; color: #9dc7dc; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
-.top-search { width: min(390px, 42vw); height: 32px; display: flex; align-items: center; gap: 9px; margin-left: 24px; padding: 0 11px; border: 1px solid rgb(255 255 255 / 18%); border-radius: 4px; background: rgb(255 255 255 / 8%); color: #c3d4df; }
+.global-search { width: min(390px, 42vw); position: relative; margin-left: 24px; }
+.top-search { width: 100%; height: 32px; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid rgb(255 255 255 / 18%); border-radius: 4px; background: rgb(255 255 255 / 8%); color: #c3d4df; }
 .top-search input { width: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #f5fbff; font-size: 12px; }
 .top-search input::placeholder { color: #b6c8d3; }
+.global-search-results { position: absolute; top: 39px; left: 0; width: 100%; overflow: hidden; border: 1px solid #d5e0e6; border-radius: 5px; background: white; box-shadow: 0 10px 28px rgb(0 0 0 / 19%); color: #334d5a; }
+.global-search-caption { padding: 11px 12px 8px; color: #778992; font-size: 9px; font-weight: 700; letter-spacing: .55px; text-transform: uppercase; }
+.global-search-results button { width: 100%; display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 0; border-top: 1px solid #eef1f3; background: white; color: #435b68; text-align: left; font-size: 10px; }
+.global-search-results button:hover { background: #f4f9fb; }
+.search-arrow { margin-left: auto; color: #1683c5; }
 .top-actions { display: flex; align-items: center; gap: 15px; margin-left: auto; }
 .icon-button { min-width: 28px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 4px; background: transparent; color: #e4edf2; font-size: 17px; }
 .icon-button:hover { background: rgb(255 255 255 / 10%); }
+.help-wrap { position: relative; }
+.help-popover { width: 245px; position: absolute; top: 37px; right: -72px; display: grid; gap: 8px; padding: 13px; border: 1px solid #d5e0e6; border-radius: 5px; background: white; color: #536976; box-shadow: 0 10px 28px rgb(0 0 0 / 19%); font-size: 10px; line-height: 1.45; }
+.help-popover strong { color: #344c58; font-size: 11px; }
+.help-popover a { color: #117cae; font-weight: 700; }
 .avatar { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #bfdee9; color: #183247; font-size: 10px; font-weight: 700; }
 .top-user { color: #e4edf2; font-size: 11px; }
 
@@ -121,11 +131,11 @@ h1 { margin: 0; color: #253947; font-size: 22px; font-weight: 600; letter-spacin
 .record-id { color: #187cad; font-weight: 700; letter-spacing: .1px; }
 .status { min-height: 19px; display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 700; }
 .status::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
-.status-open, .status-new, .status-requested { background: #e6f3fa; color: #1979a9; }
-.status-in-progress, .status-pending, .status-awaiting-approval { background: #fff3d9; color: #986100; }
-.status-resolved, .status-approved, .status-closed, .status-available, .status-in-use, .status-completed { background: #e8f4e9; color: #397746; }
+.status-open, .status-new, .status-requested, .status-scheduled { background: #e6f3fa; color: #1979a9; }
+.status-in-progress, .status-pending, .status-awaiting-approval, .status-assess, .status-implement { background: #fff3d9; color: #986100; }
+.status-resolved, .status-approved, .status-closed, .status-available, .status-in-use, .status-completed, .status-fulfilled { background: #e8f4e9; color: #397746; }
 .status-rejected, .status-cancelled, .status-high, .status-critical { background: #fbe9e8; color: #b13831; }
-.status-on-hold, .status-maintenance, .status-in-maintenance, .status-retired { background: #f0edf8; color: #7152a0; }
+.status-on-hold, .status-maintenance, .status-in-maintenance, .status-retired, .status-review { background: #f0edf8; color: #7152a0; }
 .priority { display: inline-flex; align-items: center; gap: 5px; color: #526671; font-size: 10px; }
 .priority-mark { width: 6px; height: 6px; border-radius: 50%; background: #6ea2b9; }
 .priority-mark.high, .priority-mark.critical { background: #d4534e; }
@@ -199,14 +209,14 @@ h1 { margin: 0; color: #253947; font-size: 22px; font-weight: 600; letter-spacin
   .nav-icon { width: auto; font-size: 16px; }
   .main-area { margin-left: 62px; }
   .page-wrap { padding: 20px 14px 35px; }
-  .top-search { margin-left: 10px; }
+  .global-search { margin-left: 10px; }
   .top-user { display: none; }
   .dashboard-lower, .detail-grid { grid-template-columns: 1fr; }
   .page-head { align-items: flex-start; }
 }
 @media (max-width: 540px) {
   .topbar { padding-right: 10px; }
-  .top-search { width: auto; flex: 1; }
+  .global-search { width: auto; flex: 1; }
   .top-actions { gap: 5px; margin-left: 8px; }
   .grid-4, .grid-3, .grid-2, .catalog-grid { grid-template-columns: 1fr; }
   .page-head { flex-direction: column; }

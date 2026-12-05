@@ -36,6 +36,14 @@ export function ChangesWorkspace() {
   const [edit, setEdit] = useState({ shortDescription: "", description: "", startDate: "", endDate: "", assignmentGroup: "", type: "Normal", risk: "Moderate", impact: "Medium" });
 
   useEffect(() => {
+    const initialQuery = new URLSearchParams(window.location.search).get("q");
+    if (initialQuery) {
+      const frame = window.requestAnimationFrame(() => setQuery(initialQuery));
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);
@@ -150,8 +158,8 @@ export function ChangesWorkspace() {
         <form onSubmit={create}><div className="form-grid">
           <div className="form-field full"><label htmlFor="chg-short">Short description *</label><input id="chg-short" name="shortDescription" className="input-field" required maxLength={160} /></div>
           <div className="form-field"><label htmlFor="chg-type">Type</label><select id="chg-type" name="type" className="select-field"><option>Normal</option><option>Standard</option><option>Emergency</option></select></div>
-          <div className="form-field"><label htmlFor="chg-risk">Risk</label><select id="chg-risk" name="risk" className="select-field">{risks.map((risk) => <option key={risk} selected={risk === "Moderate"}>{risk}</option>)}</select></div>
-          <div className="form-field"><label htmlFor="chg-impact">Impact</label><select id="chg-impact" name="impact" className="select-field"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+          <div className="form-field"><label htmlFor="chg-risk">Risk</label><select id="chg-risk" name="risk" className="select-field" defaultValue="Moderate">{risks.map((risk) => <option key={risk}>{risk}</option>)}</select></div>
+          <div className="form-field"><label htmlFor="chg-impact">Impact</label><select id="chg-impact" name="impact" className="select-field" defaultValue="Medium"><option>Low</option><option>Medium</option><option>High</option></select></div>
           <div className="form-field"><label htmlFor="chg-group">Assignment group *</label><input id="chg-group" name="assignmentGroup" className="input-field" required defaultValue="Infrastructure" /></div>
           <div className="form-field"><label htmlFor="chg-start">Start *</label><input id="chg-start" name="startDate" type="datetime-local" className="input-field" required defaultValue={defaultDate(24)} /></div>
           <div className="form-field"><label htmlFor="chg-end">End *</label><input id="chg-end" name="endDate" type="datetime-local" className="input-field" required defaultValue={defaultDate(26)} /></div>

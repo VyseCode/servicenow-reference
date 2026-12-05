@@ -193,6 +193,17 @@ export async function decideChange(id: string, input: z.infer<typeof decisionSch
 }
 
 export async function updateChange(id: string, input: z.infer<typeof updateChangeSchema>) {
+  const current = await ChangeRequest.findOne(identifier(id)).lean();
+  if (!current) throw new ServiceError("Change request not found", 404);
+  const startDate = input.startDate ?? current.startDate;
+  const endDate = input.endDate ?? current.endDate;
+  if (endDate <= startDate) throw new ServiceError("End date must be after start date");
+  if (["Scheduled", "Implement", "Review", "Closed"].includes(input.state ?? "") && current.approvalState !== "Approved") {
+    throw new ServiceError("A change must be approved before it can be scheduled or implemented", 409);
+  }
+  if (input.state === "Rejected" && current.approvalState !== "Rejected") {
+    throw new ServiceError("Use the approval action to reject a change", 409);
+  }
   const change = await ChangeRequest.findOneAndUpdate(
     identifier(id),
     { $set: Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined)) },
@@ -242,13 +253,19 @@ export async function updateAsset(id: string, input: z.infer<typeof updateAssetS
 }
 
 export async function dashboardSummary() {
-  const [openIncidents, totalIncidents, waitingRequests, approvedRequests, scheduledChanges, recentIncidents] = await Promise.all([
+  const weekStart = new Date();
+  weekStart.setHours(0, 0, 0, 0);
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekEnd.getDate() + 7);
+  const [openIncidents, totalIncidents, waitingRequests, approvedRequests, scheduledChanges, changesThisWeek, recentIncidents] = await Promise.all([
     Incident.countDocuments({ state: { $nin: ["Resolved", "Closed"] } }),
     Incident.countDocuments(),
     ServiceRequest.countDocuments({ approvalState: "Requested" }),
     ServiceRequest.countDocuments({ approvalState: "Approved" }),
     ChangeRequest.countDocuments({ state: { $in: ["Scheduled", "Implement"] } }),
+    ChangeRequest.countDocuments({ startDate: { $gte: weekStart, $lt: weekEnd }, state: { $nin: ["Closed", "Rejected"] } }),
     Incident.find().sort({ updatedAt: -1 }).limit(5).lean(),
   ]);
-  return { openIncidents, totalIncidents, waitingRequests, approvedRequests, scheduledChanges, recentIncidents };
+  return { openIncidents, totalIncidents, waitingRequests, approvedRequests, scheduledChanges, changesThisWeek, recentIncidents };
 }

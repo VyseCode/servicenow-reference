@@ -39,6 +39,19 @@ export function IncidentsWorkspace() {
   const [formError, setFormError] = useState("");
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get("q");
+    const shouldCreate = params.get("new") === "1";
+    if (initialQuery || shouldCreate) {
+      const frame = window.requestAnimationFrame(() => {
+        if (initialQuery) setQuery(initialQuery);
+        if (shouldCreate) setShowCreate(true);
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setLoading(true);
@@ -65,21 +78,24 @@ export function IncidentsWorkspace() {
     setSelected(updated);
     setRecords((current) => current.map((record) => record._id === id ? updated : record));
   };
-  const update = async (id: string, patch: Record<string, unknown>) => {
+  const update = async (id: string, patch: Record<string, unknown>): Promise<boolean> => {
     setSaving(true);
     setFormError("");
     try {
       await fetchJson(`/api/incidents/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
       await refreshSelected(id);
+      return true;
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : "Unable to update incident.");
+      return false;
     } finally { setSaving(false); }
   };
   const create = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
     setFormError("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     try {
       const created = await fetchJson<Incident>("/api/incidents", {
         method: "POST",
@@ -88,7 +104,7 @@ export function IncidentsWorkspace() {
       setRecords((current) => [created, ...current]);
       setShowCreate(false);
       setSelected(created);
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : "Unable to create incident.");
     } finally { setSaving(false); }
@@ -96,8 +112,7 @@ export function IncidentsWorkspace() {
   const addComment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selected || !comment.trim()) return;
-    await update(selected._id, { comment: comment.trim() });
-    if (!formError) setComment("");
+    if (await update(selected._id, { comment: comment.trim() })) setComment("");
   };
   const remove = async () => {
     if (!selected || !window.confirm(`Delete ${selected.number}? This cannot be undone.`)) return;
