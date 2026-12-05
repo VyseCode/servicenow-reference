@@ -121,11 +121,11 @@ h1 { margin: 0; color: #253947; font-size: 22px; font-weight: 600; letter-spacin
 .record-id { color: #187cad; font-weight: 700; letter-spacing: .1px; }
 .status { min-height: 19px; display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 700; }
 .status::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
-.status-open, .status-new { background: #e6f3fa; color: #1979a9; }
+.status-open, .status-new, .status-requested { background: #e6f3fa; color: #1979a9; }
 .status-in-progress, .status-pending, .status-awaiting-approval { background: #fff3d9; color: #986100; }
-.status-resolved, .status-approved, .status-closed, .status-available, .status-completed { background: #e8f4e9; color: #397746; }
+.status-resolved, .status-approved, .status-closed, .status-available, .status-in-use, .status-completed { background: #e8f4e9; color: #397746; }
 .status-rejected, .status-cancelled, .status-high, .status-critical { background: #fbe9e8; color: #b13831; }
-.status-on-hold, .status-maintenance { background: #f0edf8; color: #7152a0; }
+.status-on-hold, .status-maintenance, .status-in-maintenance, .status-retired { background: #f0edf8; color: #7152a0; }
 .priority { display: inline-flex; align-items: center; gap: 5px; color: #526671; font-size: 10px; }
 .priority-mark { width: 6px; height: 6px; border-radius: 50%; background: #6ea2b9; }
 .priority-mark.high, .priority-mark.critical { background: #d4534e; }
