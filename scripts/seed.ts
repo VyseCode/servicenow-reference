@@ -2,6 +2,7 @@ import { connectToDatabase } from "../lib/db";
 import { Asset } from "../lib/models/asset";
 import { CatalogItem } from "../lib/models/catalog-item";
 import { ChangeRequest } from "../lib/models/change-request";
+import { Counter } from "../lib/models/counter";
 import { Incident } from "../lib/models/incident";
 import { ServiceRequest } from "../lib/models/service-request";
 import { assetSeed, catalogSeed, changeSeed, incidentSeed, requestSeed } from "../lib/seed-data";
@@ -36,6 +37,9 @@ async function seed() {
   }
   for (const asset of assetSeed) {
     await Asset.updateOne({ assetTag: asset.assetTag }, { $setOnInsert: asset }, { upsert: true });
+  }
+  for (const [name, value] of [["INC", 10924], ["REQ", 10817], ["CHG", 31840]] as const) {
+    await Counter.updateOne({ name }, { $setOnInsert: { name, value } }, { upsert: true });
   }
 
   const counts = {
